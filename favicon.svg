@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#0B0B0F"/>
+  <rect x="2" y="2" width="60" height="60" rx="12" fill="none" stroke="#23232E" stroke-width="2"/>
+  <!-- anvil -->
+  <path d="M14 22h36v6c0 3-2 5-5 5h-8l-2 8h4l-2 8H27l-2-8h4l-2-8h-8c-3 0-5-2-5-5v-6z" fill="#E5484D"/>
+  <!-- key teeth / sparks -->
+  <path d="M44 14l2 4 4 1-4 2-1 4-2-4-4-1 4-2 1-4z" fill="#F5F5F7"/>
+  <rect x="18" y="50" width="28" height="3" rx="1.5" fill="#E5484D"/>
+</svg>

@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PassForge — Free Password Generator</title>
+  <meta name="description" content="PassForge builds strong random passwords and diceware-style passphrases entirely in your browser — honest entropy readout, crack-time estimate, bulk generation and session history. Nothing is uploaded, stored or sent anywhere.">
+  <link rel="canonical" href="https://passforge-tool.vercel.app/">
+  <meta name="theme-color" content="#0B0B0F">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="PassForge — Free Password Generator">
+  <meta property="og:description" content="Strong random passwords and memorable passphrases, forged in your browser. Honest entropy, crack-time estimates, bulk generation. Nothing uploaded, nothing stored.">
+  <meta property="og:url" content="https://passforge-tool.vercel.app/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="PassForge — Free Password Generator">
+  <meta name="twitter:description" content="Strong random passwords and memorable passphrases, forged in your browser. Honest entropy, crack-time estimates, bulk generation. Nothing uploaded, nothing stored.">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <h1>Pass<span class="forge">Forge</span></h1>
+      <p class="tagline">Strong passwords and passphrases, forged in your browser with real cryptography — with an honest strength readout, not a vibe check. Everything runs locally; nothing you generate is uploaded, stored or sent anywhere.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="layout">
+      <!-- Settings -->
+      <section class="panel" aria-label="Generator settings">
+        <div class="panel-head">
+          <h2>Forge settings</h2>
+          <p class="hint">Pick a mode, tune the options, hit Generate. Every character comes from crypto.getRandomValues — never Math.random.</p>
+        </div>
+
+        <div class="mode-tabs" role="tablist" aria-label="Generation mode">
+          <button class="mode-tab active" type="button" id="tab-password" role="tab" aria-selected="true">Password</button>
+          <button class="mode-tab" type="button" id="tab-passphrase" role="tab" aria-selected="false">Passphrase</button>
+        </div>
+
+        <div id="panel-password">
+          <div class="field">
+            <label for="length-range">Length <output id="length-value">16</output> characters</label>
+            <div class="slider-row">
+              <input type="range" id="length-range" min="8" max="128" step="1" value="16">
+              <input type="number" id="length-number" min="8" max="128" step="1" value="16" aria-label="Password length in characters">
+            </div>
+            <p class="field-note">8–128 characters. Longer is stronger — 16+ is a good default for most accounts.</p>
+          </div>
+
+          <div class="field">
+            <span class="field-label">Quick lengths</span>
+            <div class="preset-row">
+              <button class="btn btn-chip preset-btn" type="button" data-length="12">12</button>
+              <button class="btn btn-chip preset-btn active" type="button" data-length="16">16</button>
+              <button class="btn btn-chip preset-btn" type="button" data-length="20">20</button>
+              <button class="btn btn-chip preset-btn" type="button" data-length="32">32</button>
+              <button class="btn btn-chip preset-btn" type="button" data-length="64">64</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="field-label">Character sets</span>
+            <label class="check-row" for="chk-lower">
+              <input type="checkbox" id="chk-lower" checked>
+              Lowercase <span class="mono-sample">a–z</span>
+            </label>
+            <label class="check-row" for="chk-upper">
+              <input type="checkbox" id="chk-upper" checked>
+              Uppercase <span class="mono-sample">A–Z</span>
+            </label>
+            <label class="check-row" for="chk-numbers">
+              <input type="checkbox" id="chk-numbers" checked>
+              Numbers <span class="mono-sample">0–9</span>
+            </label>
+            <label class="check-row" for="chk-symbols">
+              <input type="checkbox" id="chk-symbols" checked>
+              Symbols <span class="mono-sample">!@#$…</span>
+            </label>
+          </div>
+
+          <div class="field" id="symbol-set-field">
+            <label for="symbol-set">Symbol set</label>
+            <select id="symbol-set">
+              <option value="basic" selected>Basic — !@#$%^&amp;* (8 symbols)</option>
+              <option value="extended">Extended — 28 symbols, incl. brackets and punctuation</option>
+            </select>
+          </div>
+
+          <label class="check-row" for="chk-similar">
+            <input type="checkbox" id="chk-similar">
+            Exclude similar characters <span class="muted-inline">(0 O 1 l I)</span>
+          </label>
+
+          <div class="field">
+            <label for="style-select">Style</label>
+            <select id="style-select">
+              <option value="random" selected>Random characters — maximum strength</option>
+              <option value="pronounceable">Pronounceable — easier to read and type</option>
+            </select>
+            <p class="field-note" id="style-note">Fully random. At least one character from each selected set is guaranteed.</p>
+          </div>
+
+          <div class="field" id="pronounceable-field" hidden>
+            <label class="check-row" for="chk-add-number">
+              <input type="checkbox" id="chk-add-number" checked>
+              End with a number
+            </label>
+            <p class="field-note">Built from random syllables, so it reads like a word — but its entropy is lower than a fully random password of the same length. Use it where you need to type it by hand.</p>
+          </div>
+
+          <p class="charset-note" id="charset-note">Character pool: 70 characters</p>
+        </div>
+
+        <div id="panel-passphrase" hidden>
+          <div class="field">
+            <label for="words-range">Words <output id="words-value">4</output></label>
+            <div class="slider-row">
+              <input type="range" id="words-range" min="3" max="8" step="1" value="4">
+              <input type="number" id="words-number" min="3" max="8" step="1" value="4" aria-label="Number of words in the passphrase">
+            </div>
+            <p class="field-note">3–8 words drawn from an embedded list of 2,048 common words. Four words is the classic minimum; six is genuinely strong.</p>
+          </div>
+
+          <div class="field">
+            <label for="separator-select">Word separator</label>
+            <select id="separator-select">
+              <option value="space" selected>Space — correct horse battery staple</option>
+              <option value="hyphen">Hyphen — correct-horse-battery-staple</option>
+              <option value="dot">Dot — correct.horse.battery.staple</option>
+              <option value="underscore">Underscore — correct_horse_battery_staple</option>
+              <option value="digit">Random digit — correct7horse3battery9staple</option>
+            </select>
+          </div>
+
+          <label class="check-row" for="chk-capitalise">
+            <input type="checkbox" id="chk-capitalise">
+            Capitalise each word
+          </label>
+          <label class="check-row" for="chk-trailing">
+            <input type="checkbox" id="chk-trailing">
+            Add a random two-digit number at the end
+          </label>
+          <p class="field-note">Capitalising and the separator add no entropy — an attacker who knows the format knows them. Only the word draws (and the trailing number) count, and the readout below reflects exactly that.</p>
+        </div>
+
+        <button class="btn btn-primary btn-block" type="button" id="btn-generate">Generate</button>
+        <p class="field-note center">Or press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> anywhere on the page to generate again.</p>
+      </section>
+
+      <!-- Output -->
+      <div>
+        <section class="panel output-panel" aria-label="Generated password">
+          <div class="panel-head">
+            <h2>Your password</h2>
+            <p class="hint">Generated on this device only. Copy it into your password manager — never email it to yourself.</p>
+          </div>
+
+          <div class="password-box">
+            <div class="password-output" id="password-output" aria-live="polite">Press Generate to forge a password</div>
+            <div class="output-actions">
+              <button class="btn btn-primary" type="button" id="btn-copy">Copy</button>
+              <button class="btn" type="button" id="btn-regenerate">Regenerate</button>
+            </div>
+          </div>
+
+          <div class="strength-block" id="strength-block" hidden>
+            <div class="strength-head">
+              <span class="strength-label" id="strength-label">—</span>
+              <span class="entropy-value" id="entropy-value">—</span>
+            </div>
+            <div class="strength-meter" role="meter" aria-label="Password strength" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="strength-meter">
+              <div class="strength-fill" id="strength-fill"></div>
+            </div>
+            <p class="crack-line">Estimated crack time: <strong id="crack-value">—</strong></p>
+            <p class="field-note" id="strength-note">Entropy is calculated from the character pool and length (or word count for passphrases). Crack time assumes an offline attack at 10<sup>10</sup> guesses per second and shows the average case — half the keyspace.</p>
+          </div>
+        </section>
+
+        <section class="panel" aria-label="Bulk generation">
+          <div class="panel-head">
+            <h2>Bulk generate</h2>
+            <p class="hint">Need several at once — for a family, a team, or a password reset spree. Uses the same settings as above.</p>
+          </div>
+          <div class="bulk-controls">
+            <label for="bulk-count">How many?</label>
+            <select id="bulk-count">
+              <option value="5" selected>5 passwords</option>
+              <option value="10">10 passwords</option>
+            </select>
+            <button class="btn" type="button" id="btn-bulk">Generate bulk</button>
+            <button class="btn" type="button" id="btn-copy-all" disabled>Copy all</button>
+          </div>
+          <ul class="bulk-list" id="bulk-list"></ul>
+        </section>
+
+        <section class="panel" aria-label="Session history">
+          <div class="panel-head">
+            <h2>Session history</h2>
+            <p class="hint">Every password you generate this session, newest first.</p>
+          </div>
+          <p class="history-note">History lives only in this page's memory. It is never saved to disk, never sent anywhere, and it vanishes the moment you refresh or close this tab.</p>
+          <ul class="history-list" id="history-list"></ul>
+          <p class="empty-note" id="history-empty">Nothing generated yet.</p>
+          <div class="history-actions">
+            <button class="btn" type="button" id="btn-download-history" disabled>Download history (.txt)</button>
+            <button class="btn btn-danger" type="button" id="btn-clear-history" disabled>Clear history</button>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <section class="panel how-panel" aria-label="How it works">
+      <h2>How PassForge works — and what it cannot do</h2>
+      <div class="how-grid">
+        <div>
+          <h3>Real randomness</h3>
+          <p>Every character, word and digit is drawn with <code>crypto.getRandomValues</code>, the browser's cryptographic random source. Math.random is never used for generation — it is not secure enough for passwords, and this tool refuses to rely on it.</p>
+        </div>
+        <div>
+          <h3>Honest strength</h3>
+          <p>The meter is entropy, not a guess: length × log₂ of the pool size for passwords, word count × log₂(2,048) for passphrases. The crack time assumes a fast offline attack (10<sup>10</sup> guesses/second) and shows the average case. A password that scores "Very strong" here can still be stolen by phishing, malware or reuse — strength is only one part of staying safe.</p>
+        </div>
+        <div>
+          <h3>Nothing leaves your device</h3>
+          <p>There is no server, no analytics and no storage. History is an in-memory list on this page. If you want a password to survive, put it in a password manager — that is what they are for, and no generator replaces one.</p>
+        </div>
+        <div>
+          <h3>Passphrases, honestly</h3>
+          <p>Four random words from a 2,048-word list give 44 bits of entropy — decent, memorable, and fine for most accounts. The embedded list is a compact sample of the EFF large wordlist, not the full 7,776-word list, so a six-word passphrase here is weaker than six words from the full EFF list. Six words is the sweet spot if you type it often.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Built by <a href="https://github.com/codewithkrrish/passforge">krrish</a> · <a href="https://www.instagram.com/krrishx.ai">Instagram @krrishx.ai</a> · <a href="https://github.com/codewithkrrish/passforge">Source on GitHub</a></p>
+      <p class="privacy-line">Everything runs in your browser — nothing is uploaded, stored or sent anywhere.</p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
