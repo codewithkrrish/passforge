@@ -8,7 +8,7 @@ browser — there is no server, no analytics, and no storage at all.
 
 Try it: https://passforge-tool.vercel.app/
 
-Built by krrish — [Instagram @krrishx.ai](https://www.instagram.com/krrishx.ai) · [Source on GitHub](https://github.com/codewithkrrish/passforge)
+Built by krrish — [Instagram @espreesio](https://www.instagram.com/espreesio) · [Source on GitHub](https://github.com/codewithkrrish/passforge)
 
 ## What it does
 
