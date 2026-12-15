@@ -9,7 +9,7 @@ export { WORDLIST_SIZE };
 
 export const SITE_URL = "https://passforge-tool.vercel.app/";
 export const REPO_URL = "https://github.com/codewithkrrish/passforge";
-export const INSTAGRAM_URL = "https://www.instagram.com/krrishx.ai";
+export const INSTAGRAM_URL = "https://www.instagram.com/espreesio";
 
 // Offline guessing rate the crack-time estimate assumes (guesses/second).
 export const GUESSES_PER_SECOND = 1e10;
